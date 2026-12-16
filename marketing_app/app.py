@@ -96,7 +96,7 @@ def execute_sql(query, params=None):
             cursor.execute(query, params or [])
 
 
-@st.cache_data(ttl=120, show_spinner=False)
+@st.cache_data(ttl=30, show_spinner=False)
 def load_table(table_name):
 
     return run_query(
@@ -151,7 +151,8 @@ page = st.sidebar.radio(
         "Campaign Intelligence",
         "Customer Insights",
         "GenAI Copy Studio",
-        "Compliance Review"
+        "Compliance Review",
+        "Streaming Monitor"
     ]
 )
 
@@ -1671,6 +1672,39 @@ elif page == "Compliance Review":
             "READY indicates internal approval only. "
             "This application does not send emails."
         )
+
+
+elif page == "Streaming Monitor":
+    st.title("Streaming Monitor")
+    st.caption("Checkpointed micro-batches on Databricks Free Edition. Only completed runs are shown.")
+    @st.fragment(run_every="30s")
+    def streaming_monitor():
+        try:
+            runs = run_query(f"SELECT * FROM {GOLD}.streaming_runs ORDER BY finished_at DESC LIMIT 100")
+            baseline = run_query(f"SELECT * FROM {GOLD}.streaming_baseline")
+            if runs.empty:
+                st.info("Run notebook 08 to populate streaming metrics.")
+                return
+            latest = runs.iloc[0]
+            b = baseline.iloc[0]
+            st.caption(f"Last successful pipeline completion (UTC): {latest['finished_at']}")
+            cols = st.columns(4)
+            for col, metric in zip(cols, ["sent","delivered","opened","clicked"]):
+                name = "total_" + metric
+                col.metric(metric.title(), f"{int(latest[name]):,}", int(latest[name])-int(b[name]))
+            cols = st.columns(4)
+            cols[0].metric("New files (last run)", int(latest["processed_files"]))
+            cols[1].metric("Arrivals (last run)", int(latest["incoming_records"]))
+            cols[2].metric("Duplicate payloads", int(latest["duplicate_records"]))
+            cols[3].metric("AI backlog", int(latest["ai_pending"]))
+            st.write("AI processing:", latest["ai_status"])
+            st.plotly_chart(px.line(runs.sort_values("finished_at"), x="finished_at", y=["total_sent","total_delivered","total_opened","total_clicked"], markers=True), use_container_width=True)
+            st.dataframe(runs, hide_index=True, use_container_width=True)
+            st.caption("Auto-refreshes every 30 seconds while this page is open. This page does not start the pipeline.")
+        except Exception as exc:
+            st.warning("Streaming metrics not available yet. Run notebook 08 and check app permissions.")
+            st.code(str(exc))
+    streaming_monitor()
 
 
 # ==========================================

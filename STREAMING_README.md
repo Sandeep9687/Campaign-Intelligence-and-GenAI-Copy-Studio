@@ -1,0 +1,14 @@
+# Streaming enhancement — personal learning demo
+
+Original main branch remains unchanged. This branch adds a single repeatable notebook, `08_Streaming_End_to_End.ipynb`, and a sixth Streamlit page. No credentials or dataset are included in this commit.
+
+## Run today
+1. In Databricks Git folder on streaming-enhancement, commit or safely preserve any local changes then Pull. Historical CSVs must already be uploaded and 01/02 executed once.
+2. Open 08, connect Serverless, Run All. Defaults: generate=true, 20 new recipients each for C001/C002, ai_limit=50, duplicate_test=true. Original Gold tables are created/refreshed automatically; no need to run 03–07. Existing drafts are preserved; initial live copy tables can be empty.
+3. Verify completed run and positive sent delta (up to 40, depending on available recipients). Check duplicate payload count=1 for a generated batch. Run again with generate=false, ai_limit=0 to verify no new files and unchanged recipient totals; set generate=true for another batch. Do not rerun original 01/02 after streaming starts or original 06/07 after saving reviews.
+4. Create a Lakeflow Job with 08 as a single Serverless notebook task. Maximum concurrent runs 1. Schedule at a supported interval or Run now repeatedly; parameters generate=true, recipients_per_campaign=20, ai_limit=50, duplicate_test=true. Stop scheduling after demo to conserve quota. AvailableNow is genuine bounded incremental ingestion, not uninterrupted streaming.
+5. Create a Databricks App with SQL warehouse resource key sql-warehouse; deploy marketing_app folder. Configure COMPLIANCE_REVIEWERS in app.yaml with your authorized personal workspace reviewer email (leave blank to deny approval; do not commit private identity). Grant app service principal USE CATALOG marketing, USE SCHEMA marketing.gold, SELECT on required Gold tables/views, MODIFY on copy_compliance_results and copy_approvals. Warehouse CAN USE and supported AI access required. Open Streaming Monitor; it refreshes every 30s; other pages use Refresh Data.
+6. On Copy Studio select C001, generate email, run compliance, save draft. Authorized reviewer may approve PASS only. App never sends email.
+
+## Architecture
+Generator -> immutable JSON Volume -> Auto Loader AvailableNow + checkpoint -> raw Delta landing -> unprocessed-file ledger + insert-only MERGE -> existing Bronze/Silver -> exact original Gold KPI/trend/performance snapshots -> bounded new-ID AI inference and context -> SQL warehouse -> Streamlit. Gold snapshots are recomputed, not incremental stateful aggregations. AI status and backlog are shown; quota failures are deferred, not replaced with labels. Historical campaigns are simulated relaunches. File/ID deduplication handles exact retries; malformed files stop the run. Run serially. No production SLA or commercial use implied. Runtime testing requires your own workspace; no claim of deployed or tested Databricks execution.
