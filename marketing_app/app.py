@@ -656,6 +656,7 @@ elif page == "Customer Insights":
         ]
 
     total = len(feedback)
+    st.caption("Only completed AI predictions are included. See Streaming Monitor for the overall pending backlog.")
 
     positive = int(
         (feedback["sentiment"] == "positive").sum()
@@ -671,7 +672,7 @@ elif page == "Customer Insights":
 
     c1, c2, c3, c4 = st.columns(4)
 
-    c1.metric("Total Feedback", total)
+    c1.metric("AI-analyzed feedback", total)
     c2.metric("Positive", percentage(positive, total))
     c3.metric("Negative", percentage(negative, total))
     c4.metric("Neutral", percentage(neutral, total))
@@ -855,7 +856,7 @@ elif page == "Customer Insights":
 
         c3.metric(
             "Synthetic Test Accuracy",
-            f"{ev['accuracy_percentage']:.2f}%"
+            f"{ev['accuracy_percentage']:.2f}%" if pd.notna(ev["accuracy_percentage"]) else "N/A"
         )
 
         st.caption(

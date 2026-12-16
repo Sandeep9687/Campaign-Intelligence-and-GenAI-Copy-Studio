@@ -3,4 +3,4 @@ streamlit>=1.37
 pandas
 plotly
 databricks-sdk
-databricks-sql-connector
+databricks-sql-connector[pyarrow]
