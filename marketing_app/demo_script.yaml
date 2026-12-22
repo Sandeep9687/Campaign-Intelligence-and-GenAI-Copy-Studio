@@ -1,0 +1,201 @@
+metadata:
+  title: Marketing Intelligence & GenAI Copy Studio Demo
+  version: '1.0'
+  total_duration_estimate: 3m 45s
+  voice: en_US-lessac-medium
+scenes:
+- id: 1
+  page: Executive Dashboard
+  text: Welcome to Marketing Intelligence, a Databricks application that helps marketing
+    teams analyze campaign performance and generate compliant email copy using generative
+    AI.
+  element: null
+  action: null
+  duration_estimate: 8s
+- id: 2
+  page: Executive Dashboard
+  text: Marketing teams use this app to track email campaigns across customer segments,
+    monitor key metrics, and ensure their messaging stays compliant.
+  element: null
+  action: null
+  duration_estimate: 8s
+- id: 3
+  page: Executive Dashboard
+  text: The Executive Dashboard shows campaign performance at a glance. Here we see
+    metrics for emails sent, delivered, opened, and clicked.
+  element: '[data-demo-id="kpi-metrics"]'
+  action: null
+  duration_estimate: 7s
+- id: 4
+  page: Executive Dashboard
+  text: The campaign funnel visualizes how recipients move through each stage, from
+    delivery to engagement.
+  element: '[data-demo-id="campaign-funnel"]'
+  action: null
+  duration_estimate: 6s
+- id: 5
+  page: Executive Dashboard
+  text: We can filter by customer segment to see performance for specific audiences.
+  element: '[data-demo-id="segment-selector"]'
+  action:
+    type: select
+    value: Enterprise
+  duration_estimate: 5s
+- id: 6
+  page: Campaign Intelligence
+  text: The Campaign Intelligence page provides deeper analysis of individual campaigns.
+  element: null
+  action:
+    type: navigate
+    page: Campaign Intelligence
+  duration_estimate: 5s
+- id: 7
+  page: Campaign Intelligence
+  text: Let's select a campaign to analyze. We'll look at the Spring Product Launch.
+  element: '[data-demo-id="campaign-selector"]'
+  action:
+    type: select
+    value: C001
+  duration_estimate: 5s
+- id: 8
+  page: Campaign Intelligence
+  text: We can see detailed metrics including delivery rate, open rate, and click
+    rate for this campaign.
+  element: '[data-demo-id="campaign-metrics"]'
+  action: null
+  duration_estimate: 6s
+- id: 9
+  page: Campaign Intelligence
+  text: The performance trend chart shows how engagement evolved over time.
+  element: '[data-demo-id="performance-trend"]'
+  action: null
+  duration_estimate: 5s
+- id: 10
+  page: Customer Insights
+  text: Customer Insights helps us understand our audience better.
+  element: null
+  action:
+    type: navigate
+    page: Customer Insights
+  duration_estimate: 4s
+- id: 11
+  page: Customer Insights
+  text: We can see customer distribution across segments and analyze engagement patterns.
+  element: '[data-demo-id="customer-distribution"]'
+  action: null
+  duration_estimate: 5s
+- id: 12
+  page: GenAI Copy Studio
+  text: Now let's look at the GenAI Copy Studio, where the app generates email copy
+    using artificial intelligence.
+  element: null
+  action:
+    type: navigate
+    page: GenAI Copy Studio
+  duration_estimate: 6s
+- id: 13
+  page: GenAI Copy Studio
+  text: 'The Copy Studio follows a pipeline: first we select campaign context, then
+    generate email copy, run compliance checks, and save for review.'
+  element: '[data-demo-id="copy-pipeline"]'
+  action: null
+  duration_estimate: 8s
+- id: 14
+  page: GenAI Copy Studio
+  text: Let's select a campaign and see its context, including open rate, click rate,
+    and customer feedback themes.
+  element: '[data-demo-id="campaign-context"]'
+  action: null
+  duration_estimate: 6s
+- id: 15
+  page: GenAI Copy Studio
+  text: We can configure the email generation by choosing a variant, tone, and target
+    segment.
+  element: '[data-demo-id="generation-config"]'
+  action: null
+  duration_estimate: 5s
+- id: 16
+  page: GenAI Copy Studio
+  text: When we click Generate Email, the AI creates subject line, body, and call-to-action
+    based on approved facts and customer insights.
+  element: '[data-demo-id="generate-button"]'
+  action:
+    type: click
+  duration_estimate: 7s
+- id: 17
+  page: GenAI Copy Studio
+  text: The generated email appears here. The AI has crafted messaging that addresses
+    customer concerns while maintaining the campaign tone.
+  element: '[data-demo-id="generated-email"]'
+  action: null
+  duration_estimate: 7s
+- id: 18
+  page: GenAI Copy Studio
+  text: Next, we run compliance checks to ensure the copy follows business rules and
+    regulations.
+  element: '[data-demo-id="compliance-button"]'
+  action:
+    type: click
+  duration_estimate: 6s
+- id: 19
+  page: GenAI Copy Studio
+  text: The compliance results show whether the copy passes all rules. Any violations
+    are flagged with suggestions for improvement.
+  element: '[data-demo-id="compliance-results"]'
+  action: null
+  duration_estimate: 7s
+- id: 20
+  page: Compliance Review
+  text: The Compliance Review page is where authorized reviewers approve or reject
+    email drafts.
+  element: null
+  action:
+    type: navigate
+    page: Compliance Review
+  duration_estimate: 6s
+- id: 21
+  page: Compliance Review
+  text: Reviewers can filter drafts by campaign, compliance status, and approval status
+    to focus on what needs attention.
+  element: '[data-demo-id="review-filters"]'
+  action: null
+  duration_estimate: 6s
+- id: 22
+  page: Streaming Monitor
+  text: Finally, the Streaming Monitor shows real-time data ingestion from the marketing
+    automation platform.
+  element: null
+  action:
+    type: navigate
+    page: Streaming Monitor
+  duration_estimate: 6s
+- id: 23
+  page: Streaming Monitor
+  text: We can see streaming runs, records processed, and AI inference status. The
+    monitor refreshes automatically every thirty seconds.
+  element: '[data-demo-id="streaming-stats"]'
+  action: null
+  duration_estimate: 7s
+- id: 24
+  page: Streaming Monitor
+  text: Under the hood, this app is built on Databricks Unity Catalog with a Bronze,
+    Silver, Gold architecture. Data flows from raw events through transformation layers
+    to analytics-ready tables.
+  element: null
+  action: null
+  duration_estimate: 10s
+- id: 25
+  page: Streaming Monitor
+  text: The app uses Streamlit for the interface, Plotly for visualizations, and Databricks
+    SQL for data access. Generative AI features are powered by Databricks Foundation
+    Models.
+  element: null
+  action: null
+  duration_estimate: 10s
+- id: 26
+  page: Streaming Monitor
+  text: This completes our tour of the Marketing Intelligence and GenAI Copy Studio
+    application.
+  element: null
+  action: null
+  duration_estimate: 5s

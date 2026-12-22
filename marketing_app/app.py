@@ -133,6 +133,40 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Static, trusted presentation content only; no customer data injected into HTML.
+
+# ==========================================
+# AUTO DEMO FEATURE
+# ==========================================
+
+# Load demo script YAML
+demo_script_path = os.path.join(os.path.dirname(__file__), 'demo_script.yaml')
+if os.path.exists(demo_script_path):
+    with open(demo_script_path, 'r') as f:
+        demo_script_content = f.read()
+
+    # Serve demo script via Streamlit's static file serving
+    # We'll embed it directly in the HTML for simplicity
+    demo_script_json = json.dumps(demo_script_content)
+else:
+    demo_script_json = 'null'
+
+# Load Auto Demo JavaScript
+demo_js_path = os.path.join(os.path.dirname(__file__), 'demo_assets', 'auto_demo.js')
+if os.path.exists(demo_js_path):
+    with open(demo_js_path, 'r') as f:
+        demo_js_content = f.read()
+
+    # Inject the Auto Demo feature
+    st.components.v1.html(f"""
+    <script>
+    // Embed demo script
+    window.DEMO_SCRIPT_YAML = {demo_script_json};
+
+    // Auto Demo JavaScript
+    {demo_js_content}
+    </script>
+    """, height=0)
+
 PAGE_STYLE = {
     "Executive Dashboard": ("01 / EXECUTIVE OVERVIEW", "Executive Dashboard", "See campaign reach, engagement and performance at a glance.", "Marketing performance"),
     "Campaign Intelligence": ("02 / CAMPAIGN ANALYTICS", "Campaign Intelligence", "Investigate engagement patterns, compare campaigns and discover opportunities to improve.", "Campaign explorer"),
@@ -399,10 +433,12 @@ if page == "Executive Dashboard":
         kpis["segment"].dropna().unique().tolist()
     )
 
+    st.markdown('<div data-demo-id="segment-selector">', unsafe_allow_html=True)
     segment = st.selectbox(
         "Customer Segment",
         segments
     )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     data = kpis.copy()
 
@@ -419,7 +455,10 @@ if page == "Executive Dashboard":
     opened = int(data["opened"].sum())
     clicked = int(data["clicked"].sum())
 
+    # Metrics with demo ID
+    st.markdown('<div data-demo-id="kpi-metrics">', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
+    st.markdown("</div>", unsafe_allow_html=True)
 
     c1.metric("Total Campaigns", len(data))
     c2.metric("Emails Sent", f"{sent:,}")
@@ -459,6 +498,7 @@ if page == "Executive Dashboard":
 
     with left:
 
+st.markdown('<div data-demo-id="campaign-funnel">', unsafe_allow_html=True)
         st.subheader("Campaign Funnel")
 
         show_funnel(
@@ -467,6 +507,7 @@ if page == "Executive Dashboard":
             opened,
             clicked
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
     with right:
 
@@ -586,7 +627,9 @@ elif page == "Campaign Intelligence":
 
     page_hero("Campaign Intelligence")
 
+    st.markdown('<div data-demo-id="campaign-selector">', unsafe_allow_html=True)
     campaign_id = select_campaign("campaign_analysis")
+    st.markdown("</div>", unsafe_allow_html=True)
 
     row = performance[
         performance["campaign_id"] == campaign_id
@@ -898,6 +941,7 @@ elif page == "Customer Insights":
         ].nunique()
     )
 
+    st.markdown('<div data-demo-id="campaign-metrics">', unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
 
     c1.metric(
@@ -998,7 +1042,7 @@ elif page == "GenAI Copy Studio":
 
     page_hero("GenAI Copy Studio")
     st.markdown(
-        '<div class="mi-pipeline"><span class="mi-stage">Campaign context</span> → '
+        '<div class="mi-pipeline" data-demo-id="copy-pipeline"><span class="mi-stage">Campaign context</span> → '
         '<span class="mi-stage bronze">Generate email</span> → '
         '<span class="mi-stage gold">Compliance check</span> → '
         '<span class="mi-stage monitor">Save for review</span></div>',
@@ -1013,6 +1057,7 @@ elif page == "GenAI Copy Studio":
         context["campaign_id"] == campaign_id
     ].iloc[0]
 
+    st.markdown('<div data-demo-id="campaign-context">', unsafe_allow_html=True)
     st.subheader(context["campaign_name"])
 
     c1, c2, c3 = st.columns(3)
@@ -1044,6 +1089,7 @@ elif page == "GenAI Copy Studio":
     )
 
     with st.expander("Campaign Context and Approved Facts"):
+    st.markdown("</div>", unsafe_allow_html=True)
 
         st.write("Audience:", context["segment"])
 
@@ -1104,6 +1150,7 @@ elif page == "GenAI Copy Studio":
                     item["approval_status"]
                 )
 
+    st.markdown("</div>", unsafe_allow_html=True)
     st.divider()
 
     st.subheader("Generate New Email Copy")
@@ -1235,6 +1282,7 @@ Return only valid JSON:
         st.markdown("**Call to Action**")
         st.write(draft["cta"])
 
+    st.markdown('<div data-demo-id="compliance-button">', unsafe_allow_html=True)
         if st.button("Run Compliance Check"):
 
             try:
