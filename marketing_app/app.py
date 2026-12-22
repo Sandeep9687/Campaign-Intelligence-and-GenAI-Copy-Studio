@@ -997,6 +997,13 @@ elif page == "Customer Insights":
 elif page == "GenAI Copy Studio":
 
     page_hero("GenAI Copy Studio")
+    st.markdown(
+        '<div class="mi-pipeline"><span class="mi-stage">Campaign context</span> → '
+        '<span class="mi-stage bronze">Generate email</span> → '
+        '<span class="mi-stage gold">Compliance check</span> → '
+        '<span class="mi-stage monitor">Save for review</span></div>',
+        unsafe_allow_html=True
+    )
 
     campaign_id = select_campaign("copy_campaign")
 
@@ -1536,6 +1543,13 @@ Return only valid JSON:
 elif page == "Compliance Review":
 
     page_hero("Compliance Review")
+    st.markdown(
+        '<div class="mi-pipeline"><span class="mi-stage">AI draft</span> → '
+        '<span class="mi-stage bronze">Rule checks</span> → '
+        '<span class="mi-stage gold">AI assessment</span> → '
+        '<span class="mi-stage monitor">Human decision</span></div>',
+        unsafe_allow_html=True
+    )
 
     studio = load_table("copy_studio_final")
 
@@ -1842,17 +1856,29 @@ elif page == "Streaming Monitor":
             series = ["total_sent", "total_delivered", "total_opened", "total_clicked"]
             for field in series:
                 history[field] = pd.to_numeric(history[field], errors="coerce")
-            engagement_tab, arrivals_tab = st.tabs(["Engagement growth", "Batch arrivals"])
+            engagement_tab, totals_tab, arrivals_tab = st.tabs(["Engagement growth", "Cumulative totals", "Batch arrivals"])
             with engagement_tab:
                 chart_data = history[["finished_at"] + series].copy()
                 for field in series:
                     chart_data[field] = chart_data[field] - int(b[field])
                 chart_data = chart_data.rename(columns={field: field.removeprefix("total_").title() for field in series})
                 fig = px.line(chart_data, x="finished_at", y=["Sent", "Delivered", "Opened", "Clicked"],
-                              markers=True, labels={"finished_at":"Completed at (UTC)", "value":"Increase since baseline", "variable":"Event"})
+                              markers=True, line_shape="hv", labels={"finished_at":"Completed at (UTC)", "value":"Increase since baseline", "variable":"Event"},
+                              color_discrete_sequence=["#2563eb", "#0d9488", "#d97706", "#a855f7"])
                 fig.update_layout(hovermode="x unified")
                 render_chart(fig, use_container_width=True)
                 st.caption("Cumulative change from the historical baseline, not the change from the previous run.")
+            with totals_tab:
+                chart_data = history[["finished_at"] + series].rename(
+                    columns={field: field.removeprefix("total_").title() for field in series}
+                )
+                fig = px.line(chart_data, x="finished_at", y=["Sent", "Delivered", "Opened", "Clicked"],
+                              markers=True, line_shape="hv",
+                              labels={"finished_at":"Completed at (UTC)", "value":"Cumulative recipients", "variable":"Event"},
+                              color_discrete_sequence=["#2563eb", "#0d9488", "#d97706", "#a855f7"])
+                fig.update_layout(hovermode="x unified")
+                render_chart(fig, use_container_width=True)
+                st.caption("Historical and newly processed activity combined. Each point is a completed run.")
             with arrivals_tab:
                 fig = px.bar(history, x="finished_at", y="incoming_records",
                              labels={"finished_at":"Completed at (UTC)", "incoming_records":"Incoming records"},
