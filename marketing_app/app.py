@@ -26,16 +26,149 @@ st.set_page_config(
 st.markdown("""
 <style>
     .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
+        padding-top: 2.1rem;
+        padding-bottom: 3rem;
+        max-width: 1480px;
     }
+    [data-testid="stAppViewContainer"] {
+        background-image: radial-gradient(ellipse at 96% 0%, rgba(79,70,229,.075), transparent 38%),
+                          radial-gradient(ellipse at 0% 30%, rgba(13,148,136,.045), transparent 40%);
+    }
+    [data-testid="stSidebar"] {
+        border-right: 1px solid rgba(128,128,128,.18);
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        padding: .65rem .7rem;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        transition: background .18s ease, border-color .18s ease;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background: rgba(99,102,241,.09);
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+        background: rgba(99,102,241,.14);
+        border-color: rgba(99,102,241,.30);
+    }
+    .mi-brand { padding: .3rem 0 .8rem; }
+    .mi-brand-mark {
+        display:inline-grid; place-items:center; width:44px; height:44px;
+        border-radius:14px; color:white; font-weight:800; font-size:20px;
+        background:linear-gradient(140deg,#4f46e5,#0d9488);
+        box-shadow:0 5px 14px rgba(79,70,229,.24);
+        margin-bottom:.7rem;
+    }
+    .mi-brand-name { font-size:1.35rem; font-weight:800; letter-spacing:-.04em; }
+    .mi-brand-note { font-size:.78rem; opacity:.72; margin-top:.3rem; }
+    .mi-hero {
+        position:relative; overflow:hidden; isolation:isolate;
+        border-radius:22px; padding:1.65rem 2rem; margin:0 0 .7rem;
+        color:#fff; background:linear-gradient(115deg,#152449 0%,#343198 55%,#0d827f 100%);
+        box-shadow:0 10px 30px rgba(30,41,87,.18);
+        animation:mi-enter .35s ease-out both;
+    }
+    .mi-hero::after {
+        content:""; position:absolute; width:300px; height:300px;
+        right:-55px; top:-120px; border-radius:50%; z-index:-1;
+        border:1px solid rgba(255,255,255,.19);
+        box-shadow:0 0 0 24px rgba(255,255,255,.045),0 0 0 60px rgba(255,255,255,.035);
+        pointer-events:none;
+    }
+    .mi-hero h1 { color:#fff !important; font-size:clamp(1.7rem,3vw,2.55rem);
+        line-height:1.15; letter-spacing:-.045em; margin:.55rem 0 .45rem; padding:0; }
+    .mi-hero p { color:#e4eafc; max-width:780px; margin:0; font-size:.98rem; line-height:1.55; }
+    .mi-kicker { font-size:.71rem; font-weight:700; letter-spacing:.12em; color:#c7f9eb; }
+    .mi-hero-chip { display:inline-block; padding:.25rem .6rem; margin-top:.85rem;
+        background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+        color:white; font-size:.73rem; font-weight:600; border-radius:999px; }
     [data-testid="stMetric"] {
-        border: 1px solid #80808040;
-        padding: 16px;
-        border-radius: 12px;
+        position:relative; overflow:hidden; min-height:108px;
+        border:1px solid rgba(128,128,128,.20); border-radius:16px;
+        border-top:3px solid #6366f1;
+        padding:15px 17px; background:rgba(128,128,128,.035);
+        box-shadow:0 3px 14px rgba(15,23,42,.055);
+        transition:transform .18s ease, box-shadow .18s ease;
     }
+    [data-testid="stColumn"]:nth-child(4n+2) [data-testid="stMetric"] { border-top-color:#0d9488; }
+    [data-testid="stColumn"]:nth-child(4n+3) [data-testid="stMetric"] { border-top-color:#d97706; }
+    [data-testid="stColumn"]:nth-child(4n+4) [data-testid="stMetric"] { border-top-color:#a855f7; }
+    [data-testid="stMetric"]:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(15,23,42,.09); }
+    [data-testid="stMetricValue"] { font-weight:750; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+    [data-testid="stMetricLabel"] { font-weight:600; }
+    [data-testid="stPlotlyChart"] {
+        border:1px solid rgba(128,128,128,.17); border-radius:16px;
+        padding:8px; box-shadow:0 3px 14px rgba(15,23,42,.045);
+        background:rgba(128,128,128,.025);
+    }
+    [data-testid="stDataFrame"] { border-radius:12px; overflow:hidden; }
+    [data-testid="stExpander"] { border-radius:13px; }
+    [data-testid="stButton"] button, [data-testid="stDownloadButton"] button {
+        border-radius:10px; font-weight:600; min-height:2.6rem;
+    }
+    [data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover {
+        border-color:#6366f1;
+    }
+    [data-testid="stButton"] button[kind="primary"] {
+        background:linear-gradient(110deg,#4f46e5,#0e7490); border:0; color:white;
+    }
+    .mi-pipeline { display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+        padding:12px 0 4px; font-size:.76rem; }
+    .mi-stage { padding:7px 11px; border:1px solid rgba(128,128,128,.21);
+        border-radius:9px; background:rgba(128,128,128,.045); font-weight:650; }
+    .mi-stage.bronze { border-left:3px solid #b7791f; }
+    .mi-stage.silver { border-left:3px solid #94a3b8; }
+    .mi-stage.gold { border-left:3px solid #eab308; }
+    .mi-stage.monitor { border-left:3px solid #0d9488; }
+    .mi-live-dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+        background:#34d399; margin-right:7px; animation:mi-pulse 2s infinite; }
+    @keyframes mi-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(52,211,153,.45); }
+        60% { box-shadow:0 0 0 7px rgba(52,211,153,0); } }
+    @keyframes mi-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+    @media (max-width:720px) { .mi-hero { padding:1.2rem; border-radius:16px; }
+        .block-container { padding-top:1.4rem; } [data-testid="stMetric"] { padding:12px; min-height:90px; } }
+    @media (prefers-reduced-motion:reduce) { .mi-hero,.mi-live-dot { animation:none; }
+        [data-testid="stMetric"] { transition:none; } }
 </style>
 """, unsafe_allow_html=True)
+
+# Static, trusted presentation content only; no customer data injected into HTML.
+PAGE_STYLE = {
+    "Executive Dashboard": ("01 / EXECUTIVE OVERVIEW", "Executive Dashboard", "See campaign reach, engagement and performance at a glance.", "Marketing performance"),
+    "Campaign Intelligence": ("02 / CAMPAIGN ANALYTICS", "Campaign Intelligence", "Investigate engagement patterns, compare campaigns and discover opportunities to improve.", "Campaign explorer"),
+    "Customer Insights": ("03 / VOICE OF THE CUSTOMER", "Customer Insights", "Understand customer sentiment, recurring themes and unresolved issues.", "AI-powered feedback"),
+    "GenAI Copy Studio": ("04 / CREATIVE WORKSPACE", "GenAI Marketing Copy Studio", "Turn campaign intelligence into relevant email drafts with grounded AI assistance.", "Generate · Check · Save"),
+    "Compliance Review": ("05 / RESPONSIBLE AI", "Compliance Review", "Review marketing content, evaluate compliance findings and record authorized human decisions.", "Human-in-the-loop"),
+    "Streaming Monitor": ("06 / DATA OPERATIONS", "Streaming Monitor", "Track newly processed marketing activity and changes against the historical baseline.", "Auto-refresh · 30 seconds"),
+}
+NAV_ICONS = {
+    "Executive Dashboard": "◈", "Campaign Intelligence": "▥",
+    "Customer Insights": "◎", "GenAI Copy Studio": "✦",
+    "Compliance Review": "✓", "Streaming Monitor": "↻",
+}
+
+def page_hero(name):
+    kicker, title, description, chip = PAGE_STYLE[name]
+    dot = '<span class="mi-live-dot"></span>' if name == "Streaming Monitor" else ""
+    st.markdown(
+        f'<div class="mi-hero"><div class="mi-kicker">{kicker}</div>'
+        f'<h1>{title}</h1><p>{description}</p>'
+        f'<span class="mi-hero-chip">{dot}{chip}</span></div>',
+        unsafe_allow_html=True
+    )
+
+def render_chart(fig, **kwargs):
+    """Apply presentation styling without changing the chart's underlying data."""
+    fig.update_layout(
+        font=dict(family="Arial, sans-serif", size=13),
+        hoverlabel=dict(namelength=-1),
+        margin=dict(l=24, r=24, t=35, b=35),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        colorway=["#6366f1", "#0d9488", "#d97706", "#a855f7", "#2563eb", "#db2777"],
+    )
+    fig.update_traces(line=dict(width=2.7), selector=dict(type="scatter"))
+    return st.plotly_chart(fig, config={"displaylogo": False, "responsive": True}, **kwargs)
+
 
 cfg = Config()
 
@@ -138,10 +271,11 @@ def call_ai(prompt):
 # 3. SIDEBAR NAVIGATION
 # ==========================================
 
-st.sidebar.title("📊 Marketing AI")
-
-st.sidebar.caption(
-    "Campaign Intelligence & GenAI Copy Studio"
+st.sidebar.markdown(
+    '<div class="mi-brand"><div class="mi-brand-mark">M</div>'
+    '<div class="mi-brand-name">Marketing AI</div>'
+    '<div class="mi-brand-note">Campaign Intelligence &amp; GenAI Copy Studio</div></div>',
+    unsafe_allow_html=True
 )
 
 page = st.sidebar.radio(
@@ -153,17 +287,18 @@ page = st.sidebar.radio(
         "GenAI Copy Studio",
         "Compliance Review",
         "Streaming Monitor"
-    ]
+    ],
+    format_func=lambda name: f"{NAV_ICONS[name]}  {name}"
 )
 
 st.sidebar.divider()
 
-st.sidebar.success("Databricks Connected")
+st.sidebar.caption("DATABRICKS · UNITY CATALOG")
 
 st.sidebar.caption("Catalog: marketing")
 st.sidebar.caption("Architecture: Bronze → Silver → Gold")
 
-if st.sidebar.button("Refresh Data"):
+if st.sidebar.button("↻ Refresh Data", use_container_width=True):
 
     st.cache_data.clear()
     st.rerun()
@@ -190,6 +325,8 @@ except Exception as e:
     st.code(str(e))
     st.stop()
 
+
+st.sidebar.success("Campaign data loaded")
 
 campaign_labels = dict(
     zip(
@@ -244,7 +381,7 @@ def show_funnel(sent, delivered, opened, clicked):
         margin=dict(l=20, r=20, t=20, b=20)
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -256,11 +393,7 @@ def show_funnel(sent, delivered, opened, clicked):
 
 if page == "Executive Dashboard":
 
-    st.title("Executive Dashboard")
-
-    st.caption(
-        "CMO overview of marketing campaign performance"
-    )
+    page_hero("Executive Dashboard")
 
     segments = ["All Segments"] + sorted(
         kpis["segment"].dropna().unique().tolist()
@@ -355,7 +488,7 @@ if page == "Executive Dashboard":
             color_discrete_map=COLORS
         )
 
-        st.plotly_chart(
+        render_chart(
             fig,
             use_container_width=True
         )
@@ -409,7 +542,7 @@ if page == "Executive Dashboard":
         color_continuous_scale="Blues"
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -451,11 +584,7 @@ if page == "Executive Dashboard":
 
 elif page == "Campaign Intelligence":
 
-    st.title("Campaign Intelligence")
-
-    st.caption(
-        "Analyze individual campaigns and engagement trends"
-    )
+    page_hero("Campaign Intelligence")
 
     campaign_id = select_campaign("campaign_analysis")
 
@@ -552,7 +681,7 @@ elif page == "Campaign Intelligence":
         }
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -572,7 +701,7 @@ elif page == "Campaign Intelligence":
         }
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -613,7 +742,7 @@ elif page == "Campaign Intelligence":
             }
         )
 
-        st.plotly_chart(
+        render_chart(
             fig,
             use_container_width=True
         )
@@ -625,11 +754,7 @@ elif page == "Campaign Intelligence":
 
 elif page == "Customer Insights":
 
-    st.title("Customer Insights")
-
-    st.caption(
-        "AI-powered sentiment, themes and issue analysis"
-    )
+    page_hero("Customer Insights")
 
     feedback = load_table("feedback_ai_analysis")
     issues = load_table("issues_ai_analysis")
@@ -704,7 +829,7 @@ elif page == "Customer Insights":
             color_discrete_map=COLORS
         )
 
-        st.plotly_chart(
+        render_chart(
             fig,
             use_container_width=True
         )
@@ -729,7 +854,7 @@ elif page == "Customer Insights":
             color_continuous_scale="Blues"
         )
 
-        st.plotly_chart(
+        render_chart(
             fig,
             use_container_width=True
         )
@@ -752,7 +877,7 @@ elif page == "Customer Insights":
         color_discrete_sequence=["#dc2626"]
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -798,7 +923,7 @@ elif page == "Customer Insights":
         barmode="group"
     )
 
-    st.plotly_chart(
+    render_chart(
         fig,
         use_container_width=True
     )
@@ -871,12 +996,7 @@ elif page == "Customer Insights":
 
 elif page == "GenAI Copy Studio":
 
-    st.title("GenAI Marketing Copy Studio")
-
-    st.caption(
-        "Generate improved marketing emails "
-        "using campaign intelligence"
-    )
+    page_hero("GenAI Copy Studio")
 
     campaign_id = select_campaign("copy_campaign")
 
@@ -1415,11 +1535,7 @@ Return only valid JSON:
 
 elif page == "Compliance Review":
 
-    st.title("Compliance Review")
-
-    st.caption(
-        "Review AI-generated emails before publication"
-    )
+    page_hero("Compliance Review")
 
     studio = load_table("copy_studio_final")
 
@@ -1676,8 +1792,16 @@ elif page == "Compliance Review":
 
 
 elif page == "Streaming Monitor":
-    st.title("Streaming Monitor")
-    st.caption("Checkpointed micro-batches on Databricks Free Edition. Only completed runs are shown.")
+    page_hero("Streaming Monitor")
+    st.caption("Checkpointed micro-batches · completed runs only · dashboard refresh does not trigger the job.")
+    st.markdown(
+        '<div class="mi-pipeline"><span class="mi-stage">JSON arrivals</span> → '
+        '<span class="mi-stage bronze">Bronze</span> → '
+        '<span class="mi-stage silver">Silver</span> → '
+        '<span class="mi-stage gold">Gold + AI</span> → '
+        '<span class="mi-stage monitor">Monitor</span></div>',
+        unsafe_allow_html=True
+    )
     @st.fragment(run_every="30s")
     def streaming_monitor():
         try:
@@ -1688,7 +1812,13 @@ elif page == "Streaming Monitor":
                 return
             latest = runs.iloc[0]
             b = baseline.iloc[0]
-            st.caption(f"Last successful pipeline completion (UTC): {latest['finished_at']}")
+            finished = pd.to_datetime(latest["finished_at"], utc=True, errors="coerce")
+            started = pd.to_datetime(latest["started_at"], utc=True, errors="coerce")
+            checked_at = pd.Timestamp.now(tz="UTC")
+            age = max(0, int((checked_at - finished).total_seconds())) if pd.notna(finished) else None
+            duration = max(0, int((finished - started).total_seconds())) if pd.notna(finished) and pd.notna(started) else None
+            st.caption(f"Last completed run (UTC): {latest['finished_at']}  |  Last checked (UTC): {checked_at.strftime('%H:%M:%S')}")
+            st.subheader("Campaign activity since baseline")
             cols = st.columns(4)
             for col, metric in zip(cols, ["sent","delivered","opened","clicked"]):
                 name = "total_" + metric
@@ -1698,8 +1828,38 @@ elif page == "Streaming Monitor":
             cols[1].metric("Arrivals (last run)", int(latest["incoming_records"]))
             cols[2].metric("Duplicate payloads", int(latest["duplicate_records"]))
             cols[3].metric("AI backlog", int(latest["ai_pending"]))
-            st.write("AI processing:", latest["ai_status"])
-            st.plotly_chart(px.line(runs.sort_values("finished_at"), x="finished_at", y=["total_sent","total_delivered","total_opened","total_clicked"], markers=True), use_container_width=True)
+            st.caption("File, arrival and duplicate metrics refer to the latest completed run.")
+            left, right = st.columns(2)
+            left.metric("Time since last completion", f"{age // 60}m {age % 60}s" if age is not None else "N/A")
+            right.metric("Last run duration", f"{duration // 60}m {duration % 60}s" if duration is not None else "N/A")
+            ai_state = str(latest["ai_status"])
+            if ai_state == "OK":
+                st.success(f"AI processing: {ai_state} · {int(latest['ai_pending']):,} pending feedback records")
+            else:
+                st.warning(f"AI processing: {ai_state} · {int(latest['ai_pending']):,} pending feedback records")
+            st.subheader("Pipeline activity over time")
+            history = runs.sort_values("finished_at").copy()
+            series = ["total_sent", "total_delivered", "total_opened", "total_clicked"]
+            for field in series:
+                history[field] = pd.to_numeric(history[field], errors="coerce")
+            engagement_tab, arrivals_tab = st.tabs(["Engagement growth", "Batch arrivals"])
+            with engagement_tab:
+                chart_data = history[["finished_at"] + series].copy()
+                for field in series:
+                    chart_data[field] = chart_data[field] - int(b[field])
+                chart_data = chart_data.rename(columns={field: field.removeprefix("total_").title() for field in series})
+                fig = px.line(chart_data, x="finished_at", y=["Sent", "Delivered", "Opened", "Clicked"],
+                              markers=True, labels={"finished_at":"Completed at (UTC)", "value":"Increase since baseline", "variable":"Event"})
+                fig.update_layout(hovermode="x unified")
+                render_chart(fig, use_container_width=True)
+                st.caption("Cumulative change from the historical baseline, not the change from the previous run.")
+            with arrivals_tab:
+                fig = px.bar(history, x="finished_at", y="incoming_records",
+                             labels={"finished_at":"Completed at (UTC)", "incoming_records":"Incoming records"},
+                             color_discrete_sequence=["#0d9488"])
+                render_chart(fig, use_container_width=True)
+                st.caption("Counts include duplicate payloads received in each run.")
+            st.subheader("Completed run history")
             st.dataframe(runs, hide_index=True, use_container_width=True)
             st.caption("Auto-refreshes every 30 seconds while this page is open. This page does not start the pipeline.")
         except Exception as exc:
@@ -1715,6 +1875,6 @@ elif page == "Streaming Monitor":
 st.divider()
 
 st.caption(
-    "Campaign Intelligence & GenAI Copy Studio | "
-    "Databricks Unity Catalog | Synthetic Demo Data"
+    "Marketing AI  ·  Campaign Intelligence & GenAI Copy Studio  |  "
+    "Databricks Unity Catalog  ·  Synthetic demo data  ·  Human-governed AI"
 )
